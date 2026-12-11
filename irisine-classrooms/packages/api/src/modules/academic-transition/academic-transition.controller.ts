@@ -21,7 +21,7 @@ export class AcademicTransitionController {
       body.name,
       body.startDate,
       body.endDate,
-      body.schoolId ?? schoolId,
+      schoolId, // always the signed-in user's school, never one from the request body
     );
   }
 
@@ -29,14 +29,14 @@ export class AcademicTransitionController {
   @ApiOperation({ summary: 'Initiate an academic year transition' })
   async initiateTransition(
     @Body() body: { fromSessionId: string; toSessionId: string; schoolId?: string },
-    @CurrentUser('id') userId: string,
+    @CurrentUser('sub') userId: string,
     @CurrentUser('schoolId') schoolId: string,
   ) {
     return this.transitionService.initiateTransition(
       body.fromSessionId,
       body.toSessionId,
       userId,
-      body.schoolId ?? schoolId,
+      schoolId, // always the signed-in user's school
     );
   }
 

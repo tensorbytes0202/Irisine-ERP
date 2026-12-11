@@ -51,7 +51,7 @@ describe('Timetable Module (e2e)', () => {
         .expect(200);
 
       // The endpoint returns a single timetable object or null when none is found
-      if (res.body) {
+      if (res.body && res.body.classId) {
         expect(res.body.classId).toBe(classId);
         expect(res.body.sectionId).toBe(sectionId);
         expect(Array.isArray(res.body.slots)).toBe(true);

@@ -5,6 +5,14 @@ import { PrismaService } from '../../prisma/prisma.service';
 export class FeedbackService {
   constructor(private prisma: PrismaService) {}
 
+  listTeachers() {
+    return this.prisma.user.findMany({
+      where: { isActive: true, role: { in: ['CLASS_TEACHER', 'SUBJECT_TEACHER', 'FACULTY'] } },
+      select: { id: true, firstName: true, lastName: true },
+      orderBy: { firstName: 'asc' },
+    });
+  }
+
   async create(data: {
     type: string;
     fromUserId: string;

@@ -54,7 +54,7 @@ describe('Surveys Module (e2e)', () => {
           ],
         })
 
-      expect([200, 201, 500]).toContain(res.status);
+      expect([200, 201]).toContain(res.status);
     });
   });
 

@@ -560,24 +560,14 @@ function TeacherDashboard() {
       const token = localStorage.getItem('accessToken');
       const headers = { Authorization: `Bearer ${token}` };
       try {
-        const [ttRes, asRes, atRes, cRes, enhRes] = await Promise.allSettled([
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/timetable/my`, { headers }),
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/assignments/my`, { headers }),
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/attendance/my/summary`, { headers }),
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/compliance/my/summary`, { headers }),
-          fetch(apiUrl('/dashboard/teacher-stats'), { headers }),
-        ]);
-
-        if (ttRes.status === 'fulfilled' && ttRes.value.ok)
-          setTimetable(await ttRes.value.json());
-        if (asRes.status === 'fulfilled' && asRes.value.ok)
-          setAssignments(await asRes.value.json());
-        if (atRes.status === 'fulfilled' && atRes.value.ok)
-          setAttendance(await atRes.value.json());
-        if (cRes.status === 'fulfilled' && cRes.value.ok)
-          setCompliance(await cRes.value.json());
-        if (enhRes.status === 'fulfilled' && enhRes.value.ok)
-          setEnhanced(await enhRes.value.json());
+        // The older per-widget endpoints (timetable/my, assignments/my, ...) were never built;
+        // teacher-stats carries the schedule, attendance status and assignment counts.
+        const enhRes = await fetch(apiUrl('/dashboard/teacher-stats'), { headers });
+        if (enhRes.ok) {
+          const stats: TeacherStats = await enhRes.json();
+          setEnhanced(stats);
+          if (stats.attendanceStatus) setAttendance({ markedToday: stats.attendanceStatus.marked, total: stats.attendanceStatus.total });
+        }
       } catch {
         // silently fail
       } finally {

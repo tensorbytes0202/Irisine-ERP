@@ -212,12 +212,56 @@ Status: built and unit-tested; **real checkout and webhooks have not been tested
 Known production symptoms and their causes:
 - `Sign up is disabled` -> `ALLOW_SIGNUP` not set on the API service.
 - `column irisine.users.emailverified does not exist` -> TiDB migration not applied (section 9).
+- Adding a student shows `Internal server error` -> the deployed API writes `students.schoolId`, but the production database may not have the 2026-11-26 schema change. Follow the student-create recovery steps below before retrying.
 - `Password must be at least 8 characters` on the OTP screen -> old web build with new API (web must be redeployed too),
   or the page was refreshed on the OTP step (the form state with the password is gone; the screen now says so).
 
+### Recover from student creation `Internal server error`
+
+The API's tenant middleware writes the logged-in school's ID into `students.schoolId` when it creates a student.
+If the TiDB schema is older, the insert fails and the transaction rolls back. The browser only displays the generic
+500 response; redeploying the web app alone does not fix a missing database column.
+
+1. In TiDB Cloud, take a backup, open the SQL Editor for the production cluster, and select the `irisine` database.
+2. Check the column and indexes:
+   ```sql
+   SHOW COLUMNS FROM `students` LIKE 'schoolId';
+   SHOW INDEX FROM `students`;
+   ```
+3. If `schoolId` is absent and `students_admissionNo_key` is present, run
+   `packages/api/prisma/sql/2026-11-26_admission_number_per_school.sql` **once**, statement by statement.
+   Do not run `prisma db push` against production. The SQL file adds the column, backfills it from `users`,
+   creates the per-school admission-number index, and removes the old global index.
+4. Verify the migration:
+   ```sql
+   SELECT COUNT(*) AS missing_school FROM `students` WHERE `schoolId` IS NULL;
+   SHOW INDEX FROM `students`;
+   ```
+   `missing_school` must be `0`, and the indexes must include
+   `students_schoolId_admissionNo_key`. If the column already exists, or the expected old index is absent,
+   do not rerun the file: it is not safe to apply twice. Inspect the current schema first.
+5. If the deployed API is not the latest source, deploy the API after the SQL change. After it is running, run
+   this backfill and confirm the count is still `0`; do not rerun the whole migration:
+   ```sql
+   UPDATE `students` s
+   JOIN `users` u ON u.`id` = s.`userId`
+   SET s.`schoolId` = u.`schoolId`
+   WHERE s.`schoolId` IS NULL;
+   SELECT COUNT(*) AS missing_school FROM `students` WHERE `schoolId` IS NULL;
+   ```
+   Then retry adding the student. The web service only needs a redeploy if its own code or `NEXT_PUBLIC_API_URL`
+   changed.
+6. If the column and index checks pass but the request still returns 500, inspect the API service's Render logs for
+   the error from `POST /api/v1/students`; do not expose database credentials or tokens when sharing the log.
+
 ### Go-live checklist (in order)
-1. Back up TiDB, run the SQL file from section 9 (SQL Editor, or `mysql` client). Verify with
-   `SHOW COLUMNS FROM users LIKE 'emailVerified';`. Do **not** run `prisma db push` on production.
+1. Back up TiDB. Apply the production SQL files in order:
+   `2026-11-23_email_verified_and_payments.sql`,
+   `2026-11-25_multi_tenant_platform.sql`,
+   `2026-11-26_admission_number_per_school.sql`.
+   Follow each file's preconditions; the last file is a one-time migration. Verify with
+   `SHOW COLUMNS FROM users LIKE 'emailVerified';` and the student checks above.
+   Do **not** run `prisma db push` on production.
 2. Clean `.env.example` (section 12), then commit and push (no tool attribution lines).
 3. Set the API env vars (section 10) on Render; set `NEXT_PUBLIC_API_URL` on the web service.
 4. Redeploy **API and web together**.

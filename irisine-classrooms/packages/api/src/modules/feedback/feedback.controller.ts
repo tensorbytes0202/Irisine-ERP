@@ -40,6 +40,12 @@ export class FeedbackController {
     });
   }
 
+  /** Names only, so a student or parent can choose whom to rate without access to the user list. */
+  @Get('teachers')
+  listTeachers() {
+    return this.feedbackService.listTeachers();
+  }
+
   @Get()
   findAll(
     @Query('type') type?: string,

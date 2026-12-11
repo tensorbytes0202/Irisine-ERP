@@ -112,7 +112,6 @@ describe('Discussions (e2e)', () => {
         .set('Authorization', `Bearer ${token}`)
         .send({
           content: 'This is my first post in the e2e test forum!',
-          authorId: studentId,
         });
 
       expect(res.status).toBe(201);
@@ -129,7 +128,6 @@ describe('Discussions (e2e)', () => {
         .set('Authorization', `Bearer ${token}`)
         .send({
           content: 'This is a reply to the first post.',
-          authorId: studentId,
           parentId: createdPostId,
         });
 

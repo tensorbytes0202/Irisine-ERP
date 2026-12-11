@@ -24,8 +24,7 @@ describe('Alumni Module (e2e)', () => {
         .post('/api/v1/alumni')
         .set('Authorization', `Bearer ${token}`)
         .send({
-          firstName: 'Rahul',
-          lastName: 'Mehta',
+          name: 'Rahul Mehta',
           email: `alumni.test.${Date.now()}@example.com`,
           phone: '9876500001',
           graduationYear: 2020,
@@ -37,7 +36,7 @@ describe('Alumni Module (e2e)', () => {
         })
         ;
 
-      expect([200, 201, 500]).toContain(res.status);
+      expect([200, 201]).toContain(res.status);
     });
   });
 

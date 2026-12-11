@@ -51,21 +51,32 @@ export default function ParentPortalPage() {
 
     async function load() {
       try {
-        const [attRes, scRes, feeRes, notifRes, profileRes] = await Promise.all([
-          fetch(`${base}/parent-portal/attendance`, { headers }),
-          fetch(`${base}/parent-portal/test-scores`, { headers }),
-          fetch(`${base}/parent-portal/fees`, { headers }),
-          fetch(`${base}/parent-portal/notifications`, { headers }),
-          fetch(`${base}/parent-portal/profile`, { headers }),
-        ]);
-        if (attRes.ok) setAttendance(await attRes.json());
-        if (scRes.ok) setScores(await scRes.json());
-        if (feeRes.ok) setFeeStatus(await feeRes.json());
-        if (notifRes.ok) setNotifications(await notifRes.json());
-        if (profileRes.ok) {
-          const profile = await profileRes.json();
-          setWardName(profile.wardName || '');
-        }
+        // One call returns every ward the signed-in parent is linked to.
+        const res = await fetch(`${base}/parent-portal/overview`, { headers });
+        if (!res.ok) return;
+        const wards: any[] = await res.json();
+        const w = wards[0];
+        if (!w) return;
+        setWardName(`${w.profile.firstName} ${w.profile.lastName}`.trim());
+        const att = w.attendanceSummary;
+        setAttendance({ totalDays: att.totalDays, presentDays: att.present, absentDays: att.absent, percentage: att.percentage });
+        setScores(
+          (w.recentGrades ?? []).map((g: any) => ({
+            id: g.id,
+            subject: g.subject?.name ?? '',
+            testName: g.type,
+            score: g.marksObtained,
+            maxScore: g.maxMarks || 1,
+            date: g.createdAt,
+            grade: g.gradeLabel ?? '',
+          })),
+        );
+        setFeeStatus({ totalDue: w.feeStatus.totalDue, totalPaid: 0, outstanding: w.feeStatus.totalDue });
+        setNotifications(
+          (w.recentNotifications ?? []).map((n: any) => ({
+            id: n.id, type: n.type, title: n.title, body: n.message, createdAt: n.createdAt, isRead: n.status === 'READ' || !!n.readAt,
+          })),
+        );
       } catch {}
     }
     load();

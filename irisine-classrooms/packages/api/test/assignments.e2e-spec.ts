@@ -16,7 +16,7 @@ describe('Assignments (e2e)', () => {
     sessionId = sid;
 
     const prisma = getPrisma();
-    const classObj = await prisma.class.findFirst();
+    const classObj = await prisma.class.findFirst({ where: { subjects: { some: {} } } });
     classId = classObj!.id;
 
     const subject = await prisma.subject.findFirst({ where: { classId } });

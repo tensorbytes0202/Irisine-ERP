@@ -68,6 +68,10 @@ export async function enforceAccess(prisma: PrismaService, req: any, caller: Cal
     req.query.studentId = own[0];
   }
   if (call === 'GET feedback') req.query.fromUserId = caller.sub;
+  if (call === 'GET student-leaves' && !req.query.studentId) {
+    if (!own.length) throw deny('No student record is linked to this account');
+    req.query.studentId = own[0];
+  }
 
   // single records must belong to this person (published ones for school-wide items)
   const id = req.params?.id;

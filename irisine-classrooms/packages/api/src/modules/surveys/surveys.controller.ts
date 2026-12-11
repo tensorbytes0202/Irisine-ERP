@@ -22,19 +22,23 @@ export class SurveysController {
 
   @Post()
   create(@Body() body: any, @Request() req: any) {
+    // Only these fields are taken from the client: who creates it and for which school
+    // always come from the signed-in user.
+    const { title, description, type, startDate, endDate, targetAudience, questions } = body;
     return this.surveysService.createSurvey({
-      ...body,
-      createdBy: req.user?.userId || body.createdBy,
+      title, description, type, startDate, endDate, targetAudience, questions,
+      createdBy: req.user.sub,
+      schoolId: req.user.schoolId,
     });
   }
 
   @Get()
   findAll(
+    @Request() req: any,
     @Query('type') type?: string,
     @Query('status') status?: string,
-    @Query('schoolId') schoolId?: string,
   ) {
-    return this.surveysService.findAll({ type, status, schoolId });
+    return this.surveysService.findAll({ type, status, schoolId: req.user.schoolId });
   }
 
   @Get(':id')
@@ -56,7 +60,7 @@ export class SurveysController {
   respond(@Param('id') surveyId: string, @Body() body: any, @Request() req: any) {
     return this.surveysService.submitResponse({
       surveyId,
-      respondentId: req.user?.userId || body.respondentId,
+      respondentId: req.user.sub,
       answers: body.answers,
     });
   }

@@ -27,13 +27,15 @@ describe('Room Booking Module (e2e)', () => {
           name: `Test Room ${Date.now()}`,
           type: 'CLASSROOM',
           capacity: 40,
-          location: 'Block A, Floor 2',
-          amenities: ['Projector', 'Whiteboard', 'AC'],
+          floor: 2,
+          building: 'Block A',
+          hasProjector: true,
+          hasAC: true,
           schoolId,
         })
         ;
 
-      expect([200, 201, 500]).toContain(res.status);
+      expect([200, 201]).toContain(res.status);
     });
   });
 

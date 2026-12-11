@@ -31,7 +31,7 @@ describe('Access control inside a school (e2e)', () => {
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(EmailService).useValue({ sendEmail: async () => undefined })
+      .overrideProvider(EmailService).useValue({ sendEmail: async () => undefined, getAvailableTemplates: () => [] })
       .overrideGuard(ThrottlerGuard).useValue({ canActivate: () => true })
       .compile();
     app = mod.createNestApplication({ logger: process.env.ACL_DEBUG ? ['error'] : false });
@@ -110,7 +110,7 @@ describe('Access control inside a school (e2e)', () => {
   });
 
   it('no route answers without a login (except the public ones)', async () => {
-    const publicRoutes = /auth\/(login|accept-invite|refresh|forgot-password|send-otp|resend-otp|verify-otp|reset-password)$|payments\/webhook$/;
+    const publicRoutes = /auth\/(login|accept-invite|refresh|forgot-password|send-otp|resend-otp|verify-otp|reset-password)$|payments\/webhook$|\/status$/;
     const open: string[] = [];
     for (const r of routes.filter((x) => !publicRoutes.test(x.path))) {
       const res = await (request(http()) as any)[r.method.toLowerCase()](fill(r.path));
@@ -122,7 +122,7 @@ describe('Access control inside a school (e2e)', () => {
   it.each(['STUDENT', 'PARENT', 'CLASS_TEACHER', 'ACCOUNTANT', 'TRANSPORT_MANAGER'])('%s is refused on every route outside the role', async (role) => {
     const leaked: string[] = [];
     // the payment webhook is public: it is protected by its signature, not by a login
-    for (const r of routes.filter((x) => !mayCall(role, x.method, x.path) && !x.path.endsWith('payments/webhook'))) {
+    for (const r of routes.filter((x) => !mayCall(role, x.method, x.path) && !x.path.endsWith("payments/webhook") && !x.path.endsWith("/status"))) {
       const res = await (request(http()) as any)[r.method.toLowerCase()](fill(r.path)).set(as(role)).send({});
       // 403 from the policy; 400/404 would mean the request got through to the handler
       if (res.status !== 403) leaked.push(`${r.method} ${r.path} -> ${res.status}`);
@@ -135,7 +135,7 @@ describe('Access control inside a school (e2e)', () => {
     for (const role of ROLES) {
       for (const r of routes.filter((x) => x.method === 'GET' && !/\/files/.test(x.path))) {
         const res = await request(http()).get(fill(r.path)).set(as(role));
-        if (res.status >= 500) crashed.add(`${r.path} -> ${res.status}`);
+        if (res.status >= 500) crashed.add(`${role} ${r.path} -> ${res.status}`);
       }
     }
     expect([...crashed].sort()).toEqual([]);

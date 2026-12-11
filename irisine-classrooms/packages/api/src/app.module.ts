@@ -230,5 +230,6 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     // each request gets its own context; JwtStrategy then sets the caller's school in it
     consumer.apply((_req: unknown, _res: unknown, next: () => void) => tenantContext.run(next)).forRoutes('*');
+
   }
 }

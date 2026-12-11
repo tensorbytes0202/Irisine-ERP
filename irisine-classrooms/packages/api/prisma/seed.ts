@@ -95,6 +95,25 @@ async function main() {
     },
   });
 
+  // A sample student (and guardian account) in Class 10-A, so the student and parent portals have someone to show
+  const sec10A = await prisma.section.findFirst({ where: { classId: class10.id, name: 'A' } });
+  const studentHash = await bcrypt.hash(process.env.STUDENT_SEED_PASSWORD || adminPassword, 10);
+  const studentUser = await prisma.user.create({
+    data: { email: 'student@irisine.demo', passwordHash: studentHash, firstName: 'Sample', lastName: 'Student', role: 'STUDENT', schoolId: school.id },
+  });
+  const demoStudent = await prisma.student.create({
+    data: {
+      admissionNo: 'DEMO-001', schoolId: school.id, userId: studentUser.id, classId: class10.id, sectionId: sec10A!.id,
+      dateOfBirth: new Date('2010-06-15'), gender: 'MALE', academicSessionId: session.id,
+    },
+  });
+  const parentUser = await prisma.user.create({
+    data: { email: 'parent@irisine.demo', passwordHash: studentHash, firstName: 'Sample', lastName: 'Parent', role: 'PARENT', schoolId: school.id },
+  });
+  await prisma.guardian.create({
+    data: { studentId: demoStudent.id, relation: 'FATHER', name: 'Sample Parent', phone: '9000000000', email: 'parent@irisine.demo', userId: parentUser.id },
+  });
+
   // Fetch the teacher user for diary entries
   const teacher = await prisma.user.findFirst({ where: { role: 'CLASS_TEACHER', schoolId: school.id } });
   const teacherId = teacher?.id ?? 'system';

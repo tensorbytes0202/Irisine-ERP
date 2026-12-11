@@ -62,7 +62,7 @@ export class DiscussionsController {
     @Body() body: any,
     @CurrentUser('sub') userId: string,
   ) {
-    return this.service.createPost(forumId, { ...body, authorId: body.authorId || userId });
+    return this.service.createPost(forumId, { ...body, authorId: userId });
   }
 
   @Patch('posts/:id/like')

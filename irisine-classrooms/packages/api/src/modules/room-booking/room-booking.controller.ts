@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
   Request,
+  BadRequestException,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { RoomBookingService } from './room-booking.service';
@@ -40,6 +41,7 @@ export class RoomBookingController {
     @Query('endTime') endTime: string,
     @Query('schoolId') schoolId?: string,
   ) {
+    if (!date || !startTime || !endTime) throw new BadRequestException('date, startTime and endTime are required');
     return this.roomBookingService.getAvailableRooms(date, startTime, endTime, schoolId);
   }
 

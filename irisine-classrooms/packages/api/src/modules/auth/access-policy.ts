@@ -62,7 +62,7 @@ const MODULES: Record<string, Rule> = {
 const STAFF_SELF: string[] = [
   'PATCH users/me', 'POST grievances', 'POST feedback', 'POST teacher-attendance/leave', 'GET teacher-attendance/leave',
   'POST events/:id/register', 'DELETE events/:id/register/:userId', 'POST surveys/:id/respond', 'PATCH substitutes/:id/accept',
-  'GET surveys/:id', 'GET payroll/user/:userId', 'GET staff-directory/:userId', 'GET feedback/teacher/:teacherId',
+  'GET surveys/:id', 'GET payroll/user/:userId', 'GET staff-directory/:userId', 'GET feedback/teacher/:teacherId', 'GET feedback/teachers',
   'PATCH notifications/read-all', 'PATCH notifications/:id/read', 'DELETE notifications/:id',
 ];
 /** Of those, the ones that name a person: staff outside the module's read roles only get their own. */
@@ -96,7 +96,7 @@ export const FAMILY: string[] = [
   'GET payments/dues', 'GET payments/history', 'GET payments/receipt/:id', 'GET payments/:id',
   'POST payments/create-order', 'POST payments/verify',
   'GET certificates', 'GET certificates/:id', 'GET certificates/:id/print',
-  'GET feedback', 'POST feedback', 'GET grievances', 'GET grievances/:id', 'POST grievances',
+  'GET feedback', 'GET feedback/teachers', 'POST feedback', 'GET student-leaves', 'GET grievances', 'GET grievances/:id', 'POST grievances',
   'GET diary', 'GET diary/student/:studentId', 'GET health/records/:studentId',
   'GET surveys/:id', 'POST surveys/:id/respond', 'POST student-leaves',
   'GET communication/ptm/slots', 'GET communication/ptm/bookings', 'POST communication/ptm/book',

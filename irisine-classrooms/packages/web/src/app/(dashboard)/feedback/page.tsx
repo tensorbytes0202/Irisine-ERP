@@ -125,7 +125,7 @@ export default function FeedbackPage() {
 
   async function loadTeachers() {
     try {
-      const res = await fetch(`${base}/users?role=SUBJECT_TEACHER`, {
+      const res = await fetch(`${base}/feedback/teachers`, {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
       if (res.ok) {
