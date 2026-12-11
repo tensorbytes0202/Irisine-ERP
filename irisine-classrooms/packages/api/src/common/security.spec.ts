@@ -12,8 +12,12 @@ describe('production config check', () => {
   it('rejects localhost / wildcard CORS, default MinIO key and open signup', () => {
     expect(() => assertProductionConfig({ ...good, CORS_ORIGIN: 'http://localhost:3000' })).toThrow(/CORS_ORIGIN/);
     expect(() => assertProductionConfig({ ...good, CORS_ORIGIN: '*' })).toThrow(/CORS_ORIGIN/);
-    expect(() => assertProductionConfig({ ...good, S3_SECRET_KEY: undefined })).toThrow(/S3_SECRET_KEY/);
+    expect(() => assertProductionConfig({ ...good, S3_ENDPOINT: 'https://s3.example.com', S3_SECRET_KEY: undefined })).toThrow(/S3_SECRET_KEY/);
+    expect(() => assertProductionConfig({ ...good, S3_ENDPOINT: 'https://s3.example.com', S3_SECRET_KEY: 'minioadmin' })).toThrow(/S3_SECRET_KEY/);
     expect(() => assertProductionConfig({ ...good, ALLOW_SIGNUP: 'true' })).toThrow(/ALLOW_SIGNUP/);
+  });
+  it('lets production run without file storage set up (uploads just stay off)', () => {
+    expect(() => assertProductionConfig({ ...good, S3_SECRET_KEY: undefined })).not.toThrow();
   });
   it('lets development run with just a JWT secret', () => {
     expect(() => assertProductionConfig({ NODE_ENV: 'development', JWT_SECRET: 'dev' })).not.toThrow();

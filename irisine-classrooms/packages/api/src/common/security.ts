@@ -10,7 +10,8 @@ export function assertProductionConfig(env: Record<string, string | undefined>):
   const problems: string[] = [];
   if (env.JWT_SECRET.length < 32 || WEAK.test(env.JWT_SECRET)) problems.push('JWT_SECRET must be a random value of at least 32 characters');
   if (!env.CORS_ORIGIN || /localhost|\*/.test(env.CORS_ORIGIN)) problems.push('CORS_ORIGIN must list the real site origin(s), not localhost or *');
-  if ((env.S3_SECRET_KEY ?? 'minioadmin') === 'minioadmin') problems.push('S3_SECRET_KEY still has the MinIO default');
+  // Only matters once file storage is set up: without S3_ENDPOINT there is no MinIO to protect and uploads stay off.
+  if (env.S3_ENDPOINT && (env.S3_SECRET_KEY ?? 'minioadmin') === 'minioadmin') problems.push('S3_SECRET_KEY still has the MinIO default');
   if (env.ALLOW_SIGNUP === 'true') problems.push('ALLOW_SIGNUP must not be "true" in production');
   if (problems.length) throw new Error(`Unsafe production configuration:\n - ${problems.join('\n - ')}`);
 }
